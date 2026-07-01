@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-zinc-950 text-white font-sans">
+    <!-- Navbar -->
+    <nav class="bg-zinc-900 border-b border-zinc-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-6">
+                <button class="text-2xl"><i class="fa-solid fa-bars"></i></button>
+                <div class="flex items-center gap-1">
+                    <span class="text-3xl font-bold text-red-600">You</span><span class="text-3xl font-bold">Tube</span>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="flex-1 max-w-2xl mx-12">
+                <div class="relative">
+                    <input id="search-input" type="text" placeholder="Search" 
+                           class="w-full bg-zinc-800 border border-zinc-700 rounded-full py-3 px-6 pl-12 focus:outline-none focus:border-blue-500"
+                           onkeyup="if(event.key === 'Enter') searchVideos()">
+                    <i class="fa-solid fa-magnifying-glass absolute left-5 top-3.5 text-gray-400"></i>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <button onclick="showUploadModal()" class="flex items-center gap-2 hover:bg-zinc-800 px-4 py-2 rounded-full">
+                    <i class="fa-solid fa-video"></i>
+                    <span class="hidden md:inline">Create</span>
+                </button>
+                <button onclick="showLoginModal()" id="login-btn" class="font-medium">Sign in</button>
+                <div class="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center cursor-pointer">JD</div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <div class="w-60 hidden lg:block bg-zinc-900 h-screen fixed pt-20 px-3 overflow-auto">
+            <div class="space-y-1">
+                <a href="#" onclick="navigateTo('home')" class="flex items-center gap-6 py-3 px-4 rounded-xl hover:bg-zinc-800"><i class="fa-solid fa-house"></i> Home</a>
+                <a href="#" onclick="navigateTo('explore')" class="flex items-center gap-6 py-3 px-4 rounded-xl hover:bg-zinc-800"><i class="fa-solid fa-compass"></i> Explore</a>
+                <a href="#" onclick="showSubscriptions()" class="flex items-center gap-6 py-3 px-4 rounded-xl hover:bg-zinc-800"><i class="fa-solid fa-play"></i> Subscriptions</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 ml-0 lg:ml-60 pt-20 px-6">
+            <!-- Categories -->
+            <div class="flex gap-3 overflow-x-auto pb-6">
+                <div onclick="filterCategory('all')" class="category-chip active">All</div>
+                <div onclick="filterCategory('music')" class="category-chip">Music</div>
+                <div onclick="filterCategory('gaming')" class="category-chip">Gaming</div>
+                <div onclick="filterCategory('tech')" class="category-chip">Tech</div>
+            </div>
+
+            <!-- Video Grid -->
+            <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div id="video-modal" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-[100]">
+        <div class="max-w-5xl w-full mx-4">
+            <div class="flex justify-end mb-4">
+                <button onclick="closeVideoModal()" class="text-4xl">×</button>
+            </div>
+            <div class="aspect-video bg-black flex items-center justify-center relative">
+                <div class="text-center">
+                    <i onclick="playDemoVideo()" class="fa-solid fa-play-circle text-8xl text-red-600 cursor-pointer"></i>
+                    <p class="mt-4 text-xl">Now Playing: Sample Video</p>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-between">
+                <div>
+                    <h3 id="modal-video-title" class="text-2xl font-semibold"></h3>
+                    <p id="modal-video-channel" class="text-gray-400"></p>
+                </div>
+                <div class="flex items-center gap-8 text-xl">
+                    <button onclick="likeVideo()" class="flex items-center gap-2"><i class="fa-solid fa-thumbs-up"></i> <span>12K</span></button>
+                    <button><i class="fa-solid fa-comment-dots"></i></button>
+                    <button onclick="subscribeChannel()"><i class="fa-solid fa-bell"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="upload-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="bg-zinc-900 rounded-3xl p-8 max-w-md w-full mx-4">
+            <h2 class="text-2xl font-bold mb-6">Upload Video</h2>
+            <input id="video-title" type="text" placeholder="Video Title" class="w-full bg-zinc-800 p-4 rounded-2xl mb-4">
+            <button onclick="uploadVideo()" class="w-full bg-red-600 py-4 rounded-2xl font-semibold">Upload</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="bg-zinc-900 rounded-3xl p-8 max-w-sm w-full mx-4">
+            <h2 class="text-2xl font-bold mb-6">Sign in to YouTube</h2>
+            <input id="login-email" type="text" placeholder="Email" class="w-full bg-zinc-800 p-4 rounded-2xl mb-4">
+            <button onclick="login()" class="w-full bg-red-600 py-4 rounded-2xl font-semibold">Sign In</button>
+            <p onclick="closeLoginModal()" class="text-center mt-6 text-red-500 cursor-pointer">Close</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

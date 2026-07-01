@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.category-chip {
+    padding: 8px 18px;
+    background-color: #27272a;
+    border-radius: 9999px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.category-chip:hover {
+    background-color: #3f3f46;
+}
+
+.category-chip.active {
+    background-color: white;
+    color: black;
+}
